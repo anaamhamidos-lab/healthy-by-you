@@ -85,6 +85,8 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
 .rt{flex:1;min-width:0}
 .rt b{display:block;font-size:11px;color:#8A9099;font-weight:500}
 .rt span{display:block;font-size:13.5px;font-weight:700;color:#111827;margin-top:2px;word-break:break-word}
+.rhead .lb{font-size:12.5px;font-weight:600;color:#374151}
+.rt .lb{display:block;font-size:11px;color:#8A9099;font-weight:500}
 .badge{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;flex:0 0 auto}
 .hi{background:#FEE2E2;color:#B91C1C}
 .mid{background:#FEF3C7;color:#B45309}
@@ -119,7 +121,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     <div id="note" class="note hidden"></div>
     <div class="flabel">أو دخّل الباركود بيدك</div>
     <div class="field"><input id="codeInput" inputmode="numeric" autocomplete="off" placeholder="6111035000430" maxlength="20"><button class="go" id="goBtn">شوف</button></div>
-    <div class="rhead"><b>آخر ما سكانيتي</b></div>
+    <div class="rhead"><span class="lb">آخر ما سكانيتي</span></div>
     <div class="recent" id="recent"></div>
     <p class="foot">البيانات من Open Food Facts · هادشي معلومات ماشي نصيحة طبية</p>
   </div>
@@ -241,7 +243,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
       list=p.allergens.split(',').map(function(x){return x.trim()}).filter(Boolean);
     }
     var val = list.length ? list.map(allergenLabel).join('، ') : 'ما مسجلةش';
-    return '<div class="r">'+icon('allergy')+'<div class="rt"><b>الحساسية</b><span>'+esc(val)+'</span></div></div>';
+    return '<div class="r">'+icon('allergy')+'<div class="rt"><span class="lb">الحساسية</span><span>'+esc(val)+'</span></div></div>';
   }
   function judge(p){
     var n=p.nutriments||{};
@@ -396,7 +398,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     goResult();
   }
   function rowHtml(r){
-    return '<div class="r">'+icon(r.key)+'<div class="rt"><b>'+esc(r.label)+'</b><span>'+esc(r.value)+'</span></div>'+
+    return '<div class="r">'+icon(r.key)+'<div class="rt"><span class="lb">'+esc(r.label)+'</span><span>'+esc(r.value)+'</span></div>'+
       (r.badge?'<span class="badge '+r.badge+'">'+(r.badge==='hi'?'عالي':(r.badge==='mid'?'متوسط':'قليل'))+'</span>':'')+'</div>';
   }
   function showNotFound(code){
