@@ -91,6 +91,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
 .lo{background:#DCFCE7;color:#15803D}
 .ghost{width:100%;height:52px;margin-top:14px;border:1px solid #E3E6EB;background:#fff;border-radius:16px;color:#B42318;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
 .method{font-size:10.5px;color:#8A9099;text-align:center;line-height:1.6;margin-top:12px}
+.checkline{font-size:11.5px;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:8px 10px;text-align:center;margin-top:12px}
 .hidden{display:none!important}
 .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:99px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -136,6 +137,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     <div class="reasons" id="reasons"></div>
     <div id="extra"></div>
     <p class="method" id="method"></p>
+    <p class="checkline">تحقق من الليبل، خصوصا الحساسية</p>
     <p class="foot">هادشي معلومات ماشي نصيحة طبية · البيانات من Open Food Facts</p>
   </div>
 </div>
@@ -144,7 +146,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
 (function(){
   var OFF='https://world.openfoodfacts.org/api/v2/product/';
   var OBF='https://world.openbeautyfacts.org/api/v2/product/';
-  var FIELDS='product_name,product_name_ar,generic_name,brands,quantity,image_front_small_url,image_front_url,nutriscore_grade,nova_group,nutriments,additives_n,additives_tags,ingredients_text,ingredients_text_ar,categories_tags';
+  var FIELDS='product_name,product_name_ar,generic_name,brands,quantity,image_front_small_url,image_front_url,nutriscore_grade,nova_group,nutriments,additives_n,additives_tags,allergens,allergens_tags,ingredients_text,ingredients_text_ar,categories_tags';
   var CKEY='hby_cache_v1', RKEY='hby_recent_v1', MAXC=60, MAXR=6;
   var $=function(id){return document.getElementById(id)};
   var ICONS={
@@ -154,7 +156,8 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     satfat:'<path d="M12 3.5c0 0-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-6-11-6-11z"/>',
     fat:'<path d="M12 3.5c0 0-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-6-11-6-11z"/><circle cx="12" cy="15" r="1.6"/>',
     salt:'<path d="M9.5 3.5h5v3.2l2.3 3.6a2 2 0 0 1-1.7 3.1H8.9a2 2 0 0 1-1.7-3.1L9.5 6.7z"/><path d="M8.5 16.5h7"/>',
-    add:'<path d="M10 3h4M11 3v5.5l-5 9A2.5 2.5 0 0 0 8.2 21h7.6a2.5 2.5 0 0 0 2.2-3.5l-5-9V3"/><path d="M7.5 15h9"/>'
+    add:'<path d="M10 3h4M11 3v5.5l-5 9A2.5 2.5 0 0 0 8.2 21h7.6a2.5 2.5 0 0 0 2.2-3.5l-5-9V3"/><path d="M7.5 15h9"/>',
+    allergy:'<path d="M12 4.2l7.3 12.6a1.6 1.6 0 0 1-1.4 2.4H6.1a1.6 1.6 0 0 1-1.4-2.4z"/><path d="M12 9.8v3.6M12 16.3v.1"/>'
   };
   function icon(k){return '<div class="ico"><svg viewBox="0 0 24 24">'+(ICONS[k]||ICONS.nova)+'</svg></div>'}
   function num(v){var n=parseFloat(v);return isFinite(n)?n:null}
@@ -230,22 +233,33 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
   }
 
   /* ---------- verdict ---------- */
+  var ALLERGEN_AR={gluten:'غلوتين',milk:'حليب',eggs:'بيض',nuts:'مكسرات','tree-nuts':'مكسرات',soybeans:'صويا',peanuts:'كاوكاو',sesame:'جلجلان','sesame-seeds':'جلجلان',fish:'حوت',crustaceans:'قشريات',mustard:'خردل',sulphites:'كبريتيت','sulphur-dioxide-and-sulphites':'كبريتيت',celery:'كرفس',lupin:'ترمس',molluscs:'رخويات'};
+  function allergenLabel(t){ var k=String(t).replace(/^en:/,'').trim(); return ALLERGEN_AR[k]||k }
+  function allergenRow(p){
+    var list=Array.isArray(p.allergens_tags)?p.allergens_tags.slice():[];
+    if(!list.length && typeof p.allergens==='string' && p.allergens.trim()){
+      list=p.allergens.split(',').map(function(x){return x.trim()}).filter(Boolean);
+    }
+    var val = list.length ? list.map(allergenLabel).join('، ') : 'ما مسجلةش';
+    return '<div class="r">'+icon('allergy')+'<div class="rt"><b>الحساسية</b><span>'+esc(val)+'</span></div></div>';
+  }
   function judge(p){
     var n=p.nutriments||{};
     var grade=String(p.nutriscore_grade||'').toLowerCase();
+    var hasNS=(grade==='a'||grade==='b'||grade==='c'||grade==='d'||grade==='e');
     var nova=parseInt(p.nova_group,10); if(!isFinite(nova)) nova=null;
-    var add=(typeof p.additives_n==='number')?p.additives_n:(p.additives_tags||[]).length;
     var sugar=num(n.sugars_100g), salt=num(n.salt_100g), satfat=num(n['saturated-fat_100g']), fat=num(n.fat_100g);
-    var rows=[], score=0, scored=0, posCap=0;
-
-    if('abcde'.indexOf(grade)>=0 && grade){
-      var m={a:3,b:2,c:0,d:-2,e:-3}[grade]; score+=m; scored++;
+    var addKnown=false, add=0;
+    if(typeof p.additives_n==='number'){ addKnown=true; add=p.additives_n }
+    else if(Array.isArray(p.additives_tags) && p.additives_tags.length){ addKnown=true; add=p.additives_tags.length }
+    var rows=[], score=0, posCap=0;
+    if(hasNS){
+      var m={a:3,b:2,c:0,d:-2,e:-3}[grade]; score+=m;
       rows.push({key:'nutri',label:'درجة التغذية (Nutri-Score)',value:grade.toUpperCase(),
-        badge:(grade==='a'||grade==='b')?'lo':(grade==='c'?'mid':'hi'),
-        sev:(m<0?-m:0), neg:m<0});
+        badge:(grade==='a'||grade==='b')?'lo':(grade==='c'?'mid':'hi'), sev:(m<0?-m:0), neg:m<0});
     }
-    if(nova){
-      var nm = nova<=2?1:(nova===3?0:-1); score+=nm; scored++;
+    if(nova!==null){
+      var nm = nova<=2?1:(nova===3?0:-1); score+=nm;
       rows.push({key:'nova',label:'درجة المعالجة',
         value: nova===4?'NOVA 4 · فائق المعالجة':('NOVA '+nova+' · '+(nova<=2?'قليل المعالجة':'معالج')),
         badge: nova===4?'hi':(nova===3?'mid':'lo'), sev: nova===4?2:0, neg: nova===4});
@@ -255,7 +269,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
       var sev = v>hi?2:(v>mid?1:0);
       var pts = v>hi?-1:(v>mid?0:1);
       if(pts>0){ if(posCap>=2) pts=0; else posCap++ }
-      score+=pts; scored++;
+      score+=pts;
       rows.push({key:key,label:label,value:fmt(v)+' غ ف 100 غ',
         badge: sev===2?'hi':(sev===1?'mid':'lo'), sev:sev, neg: sev===2});
     }
@@ -263,27 +277,35 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     nut('satfat','الدهون المشبعة',satfat,5,1.5);
     nut('salt','الملح',salt,1.5,0.3);
     if(satfat===null) nut('fat','الدهون',fat,17.5,3);
-    if(add>0 || rows.length<4){
+    if(addKnown){
       var tags=(p.additives_tags||[]).map(fmtE).slice(0,4).join('، ');
-      score += add>=5?-1:(add===0?1:0); scored++;
+      score += add>=5?-1:(add===0?1:0);
       rows.push({key:'add',label:'المواد المضافة',value: add===0?'ما كاينش':(add+' مادة'+(tags?' · '+tags:'')),
         badge: add>=5?'hi':(add>0?'mid':'lo'), sev: add>=5?2:0, neg: add>=5});
     }
-    var verdict='amber';
-    if(scored>=2){ if(score>=3) verdict='green'; else if(score<=-2) verdict='red'; }
-    var weak = scored<2;
-    var reason = reasonLine(rows,verdict,weak);
-    var nut=rows.filter(function(r){return ['sugar','satfat','salt','fat'].indexOf(r.key)>=0}).sort(function(a,b){return b.sev-a.sev}).slice(0,2);
+    var cnt=[sugar!==null,satfat!==null,salt!==null,nova!==null].filter(Boolean).length;
+    var missing=[];
+    if(!hasNS) missing.push('Nutri-Score');
+    if(sugar===null) missing.push('السكر');
+    if(satfat===null) missing.push('الدهون المشبعة');
+    if(salt===null) missing.push('الملح');
+    if(nova===null) missing.push('درجة المعالجة');
+    var enough = hasNS || cnt>=3;
+    if(!enough){
+      return {verdict:'unknown',rows:rows,display:rows.slice(0,4),reason:'البيانات ناقصة',missing:missing,score:score,enough:false};
+    }
+    var verdict = score>=3?'green':(score<=-2?'red':'amber');
+    var reason = reasonLine(rows,verdict);
+    var nutRows=rows.filter(function(r){return ['sugar','satfat','salt','fat'].indexOf(r.key)>=0}).sort(function(a,b){return b.sev-a.sev}).slice(0,2);
     var rest=[], nv=rows.filter(function(r){return r.key==='nova'})[0], ad=rows.filter(function(r){return r.key==='add'})[0], nu=rows.filter(function(r){return r.key==='nutri'})[0];
     if(nv) rest.push(nv);
     if(ad && ad.sev>=2) rest.push(ad);
     if(nu) rest.push(nu);
     if(ad && ad.sev<2) rest.push(ad);
-    var display=nut.concat(rest).slice(0,4);
-    return {verdict:verdict,rows:rows,display:display,score:score,reason:reason,weak:weak};
+    var display=nutRows.concat(rest).slice(0,4);
+    return {verdict:verdict,rows:rows,display:display,score:score,reason:reason,missing:missing,enough:true};
   }
-  function reasonLine(rows,verdict,weak){
-    if(weak) return 'البيانات ناقصة';
+  function reasonLine(rows,verdict){
     var prio={sugar:0,satfat:1,salt:2,fat:3,add:4,nova:5,nutri:6};
     var negs=rows.filter(function(r){return r.neg}).sort(function(a,b){
       var d=(prio[a.key]===undefined?9:prio[a.key])-(prio[b.key]===undefined?9:prio[b.key]);
@@ -339,7 +361,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
       var info=[];
       if(ing) info.push({k:'add',label:'المكونات',value:(ing.length>90?ing.slice(0,90)+'…':ing)});
       info.push({k:'nutri',label:'النوع',value:'منتج تجميل (Open Beauty Facts)'});
-      box.innerHTML=info.map(rowHtml).join('');
+      box.innerHTML=info.map(rowHtml).join('')+allergenRow(p);
       extra.innerHTML='';
       $('method').textContent='';
       pushRecent(code,name,'none');
@@ -347,19 +369,23 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     }
 
     var j=judge(p);
-    circle.className='circle '+j.verdict;
-    vw.textContent = j.verdict==='green'?'مزيان':(j.verdict==='amber'?'متوسط':'ما مزياش');
-    vs.textContent = j.reason;
-    scale.classList.remove('hidden');
-    Array.prototype.forEach.call(scale.querySelectorAll('.pill'),function(el){
-      if(el.getAttribute('data-k')===j.verdict) el.className='pill on '+j.verdict;
-    });
-    var rows=j.display;
-    box.innerHTML=rows.map(rowHtml).join('');
+    var unknown=(j.verdict==='unknown');
+    circle.className='circle '+(unknown?'gray':j.verdict);
+    vw.textContent = unknown?'البيانات ناقصة':(j.verdict==='green'?'مزيان':(j.verdict==='amber'?'متوسط':'ما مزياش'));
+    vs.textContent = unknown?('ناقص: '+j.missing.slice(0,3).join('، ')):j.reason;
+    if(unknown){ scale.classList.add('hidden') } else {
+      scale.classList.remove('hidden');
+      Array.prototype.forEach.call(scale.querySelectorAll('.pill'),function(el){
+        if(el.getAttribute('data-k')===j.verdict) el.className='pill on '+j.verdict;
+      });
+    }
+    box.innerHTML=j.display.map(rowHtml).join('')+allergenRow(p);
     extra.innerHTML='';
     if(fromCache){ extra.innerHTML='<div class="note">هاد النتيجة من الكاش (بلا إنترنت).</div>' }
-    $('method').textContent='الحكم مبني على: Nutri-Score، NOVA، السكر، الملح، الدهون المشبعة، المواد المضافة.';
-    pushRecent(code,name,j.verdict);
+    $('method').textContent = unknown
+      ? 'ما كايناش معطيات كافية فـ Open Food Facts باش نحكم على هاد المنتج.'
+      : 'الحكم مبني غير على المعطيات اللي كاينة: Nutri-Score، NOVA، السكر، الملح، الدهون المشبعة، المواد المضافة.';
+    pushRecent(code,name,unknown?'none':j.verdict);
     goResult();
   }
   function rowHtml(r){
