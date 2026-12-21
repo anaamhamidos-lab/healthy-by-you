@@ -332,7 +332,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     if(kind==='beauty'){
       circle.className='circle gray';
       vw.textContent='بلا تقييم';
-      vs.textContent='منتج تجميل: البيانات ما فيهاش تقييم غذائي';
+      vs.textContent='منتج تجميل بلا تقييم غذائي';
       scale.classList.add('hidden');
       var ing=(p.ingredients_text||'').trim();
       box.innerHTML='';
@@ -372,8 +372,8 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     $('pmeta').textContent='الباركود: '+code;
     var img=$('pimg'); img.removeAttribute('src'); img.style.display='none';
     var circle=$('circle'); circle.className='circle gray';
-    $('vword').textContent='ما كاينش فالبيانات';
-    $('vsub').textContent='هادا المنتج مازال ما مسجلش فـ Open Food Facts';
+    $('vword').textContent='ما كاينش';
+    $('vsub').textContent='مازال ما مسجلش فالبيانات';
     $('scale').classList.add('hidden');
     $('reasons').innerHTML='';
     $('method').textContent='';
