@@ -295,7 +295,9 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
       return {verdict:'unknown',rows:rows,display:rows.slice(0,4),reason:'البيانات ناقصة',missing:missing,score:score,enough:false};
     }
     var verdict = score>=3?'green':(score<=-2?'red':'amber');
-    var reason = reasonLine(rows,verdict);
+    var greenOk = (hasNS && (grade==='a'||grade==='b')) || (nova!==null && nova<=2);
+    if(verdict==='green' && !greenOk) verdict='amber';
+    var reason = reasonLine(rows,verdict,greenOk);
     var nutRows=rows.filter(function(r){return ['sugar','satfat','salt','fat'].indexOf(r.key)>=0}).sort(function(a,b){return b.sev-a.sev}).slice(0,2);
     var rest=[], nv=rows.filter(function(r){return r.key==='nova'})[0], ad=rows.filter(function(r){return r.key==='add'})[0], nu=rows.filter(function(r){return r.key==='nutri'})[0];
     if(nv) rest.push(nv);
@@ -305,7 +307,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     var display=nutRows.concat(rest).slice(0,4);
     return {verdict:verdict,rows:rows,display:display,score:score,reason:reason,missing:missing,enough:true};
   }
-  function reasonLine(rows,verdict){
+  function reasonLine(rows,verdict,greenOk){
     var prio={sugar:0,satfat:1,salt:2,fat:3,add:4,nova:5,nutri:6};
     var negs=rows.filter(function(r){return r.neg}).sort(function(a,b){
       var d=(prio[a.key]===undefined?9:prio[a.key])-(prio[b.key]===undefined?9:prio[b.key]);
@@ -315,6 +317,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
       var map={nutri:'درجة التغذية ضعيفة',nova:'فائق المعالجة',sugar:'السكر بزاف',satfat:'الدهون المشبعة بزاف',salt:'الملح بزاف',fat:'الدهون بزاف',add:'مواد مضافة بزاف'};
       return map[negs[0].key]||'المعطيات ما مزياناش';
     }
+    if(greenOk===false) return 'ما عندناش تقييم كامل';
     var lowSugar=rows.filter(function(r){return r.key==='sugar'&&r.sev===0})[0];
     var novaGood=rows.filter(function(r){return r.key==='nova'&&!r.neg})[0];
     var noAdd=rows.filter(function(r){return r.key==='add'&&r.sev===0})[0];
