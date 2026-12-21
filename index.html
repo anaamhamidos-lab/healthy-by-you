@@ -249,9 +249,11 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     var hasNS=(grade==='a'||grade==='b'||grade==='c'||grade==='d'||grade==='e');
     var nova=parseInt(p.nova_group,10); if(!isFinite(nova)) nova=null;
     var sugar=num(n.sugars_100g), salt=num(n.salt_100g), satfat=num(n['saturated-fat_100g']), fat=num(n.fat_100g);
-    var addKnown=false, add=0;
-    if(typeof p.additives_n==='number'){ addKnown=true; add=p.additives_n }
-    else if(Array.isArray(p.additives_tags) && p.additives_tags.length){ addKnown=true; add=p.additives_tags.length }
+    var addTags=Array.isArray(p.additives_tags)?p.additives_tags:[];
+    var addState='absent', add=0;
+    if(addTags.length){ addState='known'; add=addTags.length }
+    else if(typeof p.additives_n==='number' && p.additives_n>0){ addState='known'; add=p.additives_n }
+    else if(Array.isArray(p.additives_tags) || typeof p.additives_n==='number'){ addState='empty' }
     var rows=[], score=0, posCap=0;
     if(hasNS){
       var m={a:3,b:2,c:0,d:-2,e:-3}[grade]; score+=m;
@@ -277,11 +279,13 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     nut('satfat','الدهون المشبعة',satfat,5,1.5);
     nut('salt','الملح',salt,1.5,0.3);
     if(satfat===null) nut('fat','الدهون',fat,17.5,3);
-    if(addKnown){
-      var tags=(p.additives_tags||[]).map(fmtE).slice(0,4).join('، ');
-      score += add>=5?-1:(add===0?1:0);
-      rows.push({key:'add',label:'المواد المضافة',value: add===0?'ما كاينش':(add+' مادة'+(tags?' · '+tags:'')),
-        badge: add>=5?'hi':(add>0?'mid':'lo'), sev: add>=5?2:0, neg: add>=5});
+    if(addState==='known'){
+      var tagStr=addTags.map(fmtE).slice(0,4).join('، ');
+      score += add>=5?-1:0;
+      rows.push({key:'add',label:'المواد المضافة',value: add+' مادة'+(tagStr?' · '+tagStr:''),
+        badge: add>=5?'hi':'mid', sev: add>=5?2:0, neg: add>=5, known:true});
+    } else if(addState==='empty'){
+      rows.push({key:'add',label:'المواد المضافة',value:'ما مسجلش فالبيانات',badge:null,sev:0,neg:false});
     }
     var cnt=[sugar!==null,satfat!==null,salt!==null,nova!==null].filter(Boolean).length;
     var missing=[];
@@ -320,7 +324,7 @@ header p{font-size:11.5px;color:#6B7280;margin-top:2px}
     if(greenOk===false) return 'ما عندناش تقييم كامل';
     var lowSugar=rows.filter(function(r){return r.key==='sugar'&&r.sev===0})[0];
     var novaGood=rows.filter(function(r){return r.key==='nova'&&!r.neg})[0];
-    var noAdd=rows.filter(function(r){return r.key==='add'&&r.sev===0})[0];
+    var noAdd=rows.filter(function(r){return r.key==='add'&&r.known})[0];
     if(lowSugar && noAdd) return 'السكر قليل و بلا مواد مضافة';
     if(lowSugar) return 'السكر قليل';
     if(novaGood) return 'ماشي فائق المعالجة';
