@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F7">
+<title>Healthy by You</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Noto Sans Arabic','Noto Sans Arabic UI',system-ui,-apple-system,'Segoe UI',sans-serif;background:#F4F5F7;color:#0F172A;direction:rtl;line-height:1.4}
+.app{max-width:480px;margin:0 auto;padding:16px 18px calc(14px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:40px;height:40px;border-radius:12px;background:#B42318;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.logo svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+h1{font-family:'Noto Kufi Arabic',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+header p{font-size:11.5px;color:#6B7280;margin-top:2px}
+.viewfinder{position:relative;height:236px;border-radius:26px;background:radial-gradient(120% 90% at 50% 0%,#1E293B 0%,#0B1220 70%);overflow:hidden;box-shadow:0 10px 24px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+.viewfinder.live #cam{display:block}
+.viewfinder.live .bars,.viewfinder.live .hint{display:none}
+.viewfinder.live .frame .c{border-color:rgba(255,255,255,.95)}
+.tag{position:absolute;top:12px;right:12px;font-size:10px;color:#CBD5E1;background:rgba(255,255,255,.10);padding:4px 9px;border-radius:99px;display:flex;align-items:center;gap:5px;z-index:3}
+.dot{width:5px;height:5px;border-radius:99px;background:#22C55E}
+.frame{position:relative;width:196px;height:118px;display:flex;align-items:center;justify-content:center;z-index:2}
+.c{position:absolute;width:26px;height:26px;border:3px solid rgba(255,255,255,.92)}
+.c.tl{top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.c.tr{top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.c.bl{bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.c.br{bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.bars{width:150px;height:56px;background:repeating-linear-gradient(90deg,#fff 0 1.5px,transparent 1.5px 3px,#fff 3px 5.5px,transparent 5.5px 8px);opacity:.55;border-radius:3px}
+.scanline{position:absolute;left:6px;right:6px;height:2px;top:52%;background:linear-gradient(90deg,transparent,#818CF8,#B42318,#818CF8,transparent);box-shadow:0 0 12px 2px rgba(180,35,24,.45);z-index:2}
+.viewfinder:not(.live) .scanline{animation:sc 2.2s ease-in-out infinite}
+@keyframes sc{0%,100%{transform:translateY(-34px)}50%{transform:translateY(34px)}}
+.hint{position:absolute;bottom:11px;font-size:10.5px;color:#94A3B8;z-index:2;text-align:center;padding:0 12px}
+.primary{margin-top:14px;height:62px;border:0;border-radius:19px;background:#B42318;color:#fff;font-family:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 8px 18px rgba(180,35,24,.26);cursor:pointer}
+.primary:active{transform:translateY(1px)}
+.primary svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.primary.stop{background:#0F172A;box-shadow:0 8px 18px rgba(15,23,42,.22)}
+.flabel{font-size:11.5px;color:#6B7280;margin:14px 2px 7px}
+.field{height:58px;background:#fff;border:1px solid #E3E6EB;transition:border-color .15s}border-radius:17px;display:flex;align-items:center;padding:0 6px 0 8px;gap:8px}
+.field:focus-within{border-color:#B42318;box-shadow:0 0 0 3px rgba(180,35,24,.12)}
+.field input{border:0;outline:0;flex:1 1 auto;min-width:0;font-family:inherit;font-size:15.5px;color:#0F172A;background:transparent;direction:ltr;text-align:right;letter-spacing:.3px}
+.field input::placeholder{color:#B4BAC3}
+.field .go{flex:0 0 auto;height:44px;padding:0 18px;border:0;border-radius:13px;background:#FDECEA;color:#B42318;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.rhead{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.rhead b{font-size:12.5px;font-weight:600;color:#374151}
+.recent{display:flex;gap:8px}
+.rc{flex:1;background:#fff;border:1px solid #ECEEF2;border-radius:15px;padding:9px 9px 8px;display:flex;flex-direction:column;gap:6px;height:78px;cursor:pointer;overflow:hidden}
+.rc .nm{font-size:11px;line-height:1.35;color:#111827;font-weight:600;height:29px;overflow:hidden}
+.rc .mt{display:flex;align-items:center;gap:5px;font-size:9.5px;color:#8A9099;margin-top:auto}
+.pd{width:7px;height:7px;border-radius:99px;flex:0 0 auto}
+.foot{font-size:10.5px;color:#8A9099;text-align:center;line-height:1.5;margin-top:auto;padding-top:14px}
+.note{background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;font-size:11.5px;border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.5}
+.note.err{background:#FEE2E2;border-color:#FECACA;color:#991B1B}
+/* verdict */
+.vhead{display:flex;align-items:center;justify-content:space-between;height:34px}
+.back{width:34px;height:34px;border-radius:11px;background:#fff;border:1px solid #E7E9EE;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.back svg{width:18px;height:18px;stroke:#111827;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vhead h2{font-family:'Noto Kufi Arabic',sans-serif;font-size:15px;font-weight:700}
+.code{font-size:10.5px;color:#9AA0A8;letter-spacing:.6px;direction:ltr}
+.cwrap{display:flex;justify-content:center;margin:12px 0 0}
+.circle{width:166px;height:166px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;text-align:center}
+.circle.green{background:#16A34A;box-shadow:0 14px 30px rgba(22,163,74,.28),inset 0 -6px 14px rgba(0,0,0,.10)}
+.circle.amber{background:#D97706;box-shadow:0 14px 30px rgba(217,119,6,.28),inset 0 -6px 14px rgba(0,0,0,.10)}
+.circle.red{background:#DC2626;box-shadow:0 14px 30px rgba(220,38,38,.28),inset 0 -6px 14px rgba(0,0,0,.10)}
+.circle.gray{background:#6B7280;box-shadow:0 14px 30px rgba(107,114,128,.22),inset 0 -6px 14px rgba(0,0,0,.10)}
+.circle .w{font-family:'Noto Kufi Arabic',sans-serif;font-size:27px;font-weight:700;color:#fff;line-height:1.2}
+.circle .s{font-size:11px;color:rgba(255,255,255,.92);margin-top:5px;line-height:1.35}
+.scale{display:flex;justify-content:center;gap:7px;margin-top:13px}
+.pill{font-size:10.5px;padding:5px 12px;border-radius:99px;background:#fff;border:1px solid #E7E9EE;color:#8A9099}
+.pill.on{color:#fff;font-weight:700}
+.pill.on.green{background:#16A34A;border-color:#16A34A}
+.pill.on.amber{background:#D97706;border-color:#D97706}
+.pill.on.red{background:#DC2626;border-color:#DC2626}
+.product{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #ECEEF2;border-radius:18px;padding:9px 11px;margin-top:14px}
+.product img{width:56px;height:56px;border-radius:13px;object-fit:cover;background:#F1F2F4;flex:0 0 auto}
+.product h3{font-size:14.5px;font-weight:700;line-height:1.3;word-break:break-word}
+.product p{font-size:11px;color:#8A9099;margin-top:3px}
+.reasons{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.r{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ECEEF2;border-radius:15px;padding:9px 11px;min-height:58px}
+.ico{width:34px;height:34px;border-radius:11px;background:#F5F6F8;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ico svg{width:18px;height:18px;stroke:#374151;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-size:11px;color:#8A9099;font-weight:500}
+.rt span{display:block;font-size:13.5px;font-weight:700;color:#111827;margin-top:2px;word-break:break-word}
+.badge{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;flex:0 0 auto}
+.hi{background:#FEE2E2;color:#B91C1C}
+.mid{background:#FEF3C7;color:#B45309}
+.lo{background:#DCFCE7;color:#15803D}
+.ghost{width:100%;height:52px;margin-top:14px;border:1px solid #E3E6EB;background:#fff;border-radius:16px;color:#B42318;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.method{font-size:10.5px;color:#8A9099;text-align:center;line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:99px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HOME -->
+  <div id="home">
+    <header>
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M21 6v12"/></svg></div>
+      <div><h1>Healthy by You</h1><p>سكان بالكاميرا · جواب بالدارجة</p></div>
+    </header>
+    <section class="viewfinder" id="vf">
+      <video id="cam" playsinline muted></video>
+      <div class="tag"><span class="dot"></span> <span id="camtag">الكاميرا</span></div>
+      <div class="frame">
+        <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+        <div class="bars"></div>
+        <div class="scanline"></div>
+      </div>
+      <p class="hint" id="hint">وجّه الكاميرا على الباركود</p>
+    </section>
+    <button class="primary" id="scanBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg> <span id="scanTxt">امسح الباركود</span></button>
+    <div id="note" class="note hidden"></div>
+    <div class="flabel">أو دخّل الباركود بيدك</div>
+    <div class="field"><input id="codeInput" inputmode="numeric" autocomplete="off" placeholder="6111035000430" maxlength="20"><button class="go" id="goBtn">شوف</button></div>
+    <div class="rhead"><b>آخر ما سكانيتي</b></div>
+    <div class="recent" id="recent"></div>
+    <p class="foot">البيانات من Open Food Facts · هادشي معلومات ماشي نصيحة طبية</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+    <div class="vhead">
+      <div class="back" id="backBtn"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <h2>النتيجة</h2>
+      <div class="code" id="resCode"></div>
+    </div>
+    <div class="cwrap"><div class="circle" id="circle"><div class="w" id="vword"></div><div class="s" id="vsub"></div></div></div>
+    <div class="scale" id="scale"><span class="pill" data-k="green">مزيان</span><span class="pill" data-k="amber">متوسط</span><span class="pill" data-k="red">ما مزياش</span></div>
+    <div class="product" id="prodCard"><img id="pimg" alt=""><div><h3 id="pname"></h3><p id="pmeta"></p></div></div>
+    <div class="reasons" id="reasons"></div>
+    <div id="extra"></div>
+    <p class="method" id="method"></p>
+    <p class="foot">هادشي معلومات ماشي نصيحة طبية · البيانات من Open Food Facts</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var OFF='https://world.openfoodfacts.org/api/v2/product/';
+  var OBF='https://world.openbeautyfacts.org/api/v2/product/';
+  var FIELDS='product_name,product_name_ar,generic_name,brands,quantity,image_front_small_url,image_front_url,nutriscore_grade,nova_group,nutriments,additives_n,additives_tags,ingredients_text,ingredients_text_ar,categories_tags';
+  var CKEY='hby_cache_v1', RKEY='hby_recent_v1', MAXC=60, MAXR=6;
+  var $=function(id){return document.getElementById(id)};
+  var ICONS={
+    nutri:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+    nova:'<path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>',
+    sugar:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/>',
+    satfat:'<path d="M12 3.5c0 0-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-6-11-6-11z"/>',
+    fat:'<path d="M12 3.5c0 0-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-6-11-6-11z"/><circle cx="12" cy="15" r="1.6"/>',
+    salt:'<path d="M9.5 3.5h5v3.2l2.3 3.6a2 2 0 0 1-1.7 3.1H8.9a2 2 0 0 1-1.7-3.1L9.5 6.7z"/><path d="M8.5 16.5h7"/>',
+    add:'<path d="M10 3h4M11 3v5.5l-5 9A2.5 2.5 0 0 0 8.2 21h7.6a2.5 2.5 0 0 0 2.2-3.5l-5-9V3"/><path d="M7.5 15h9"/>'
+  };
+  function icon(k){return '<div class="ico"><svg viewBox="0 0 24 24">'+(ICONS[k]||ICONS.nova)+'</svg></div>'}
+  function num(v){var n=parseFloat(v);return isFinite(n)?n:null}
+  function fmt(v){ if(v===null) return ''; var r=Math.round(v*10)/10; return String(r).replace('.',','); }
+  function fmtE(t){ return String(t).replace(/^en:/,'').replace(/^e/,'E').toUpperCase(); }
+  function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+  function load(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }
+
+  /* ---------- data ---------- */
+  function getCache(code){ var c=load(CKEY,{}); return c[code]||null }
+  function setCache(code,entry){
+    var c=load(CKEY,{}); c[code]=entry;
+    var keys=Object.keys(c);
+    if(keys.length>MAXC){ keys.sort(function(a,b){return (c[a].ts||0)-(c[b].ts||0)}); for(var i=0;i<keys.length-MAXC;i++) delete c[keys[i]] }
+    store(CKEY,c);
+  }
+  function pushRecent(code,name,verdict){
+    var r=load(RKEY,[]).filter(function(x){return x.code!==code});
+    r.unshift({code:code,name:name,verdict:verdict,ts:Date.now()});
+    store(RKEY,r.slice(0,MAXR)); renderRecent();
+  }
+  function renderRecent(){
+    var r=load(RKEY,[]).slice(0,3), box=$('recent');
+    if(!r.length){ box.innerHTML='<div style="font-size:11.5px;color:#9AA0A8;padding:2px 2px 6px">مازال ما سكانيتي حتى منتج.</div>'; return }
+    box.innerHTML=r.map(function(x){
+      var col=x.verdict==='green'?'#16A34A':(x.verdict==='amber'?'#D97706':(x.verdict==='red'?'#DC2626':'#9AA0A8'));
+      var lab=x.verdict==='green'?'مزيان':(x.verdict==='amber'?'متوسط':(x.verdict==='red'?'ما مزياش':'بلا تقييم'));
+      return '<div class="rc" data-code="'+x.code+'"><div class="nm">'+esc(x.name)+'</div><div class="mt"><span class="pd" style="background:'+col+'"></span>'+lab+'</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.rc'),function(el){
+      el.onclick=function(){ var c=el.getAttribute('data-code'); var hit=getCache(c); if(hit){ showResult(hit.product, hit.kind||'food', c, false) } else { lookup(c) } };
+    });
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]}) }
+
+  function fetchProduct(base,code){
+    var url=base+encodeURIComponent(code)+'.json?fields='+FIELDS;
+    return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(j && j.status===1 && j.product) return j.product;
+      if(j && j.product && j.product.product_name) return j.product;
+      return null;
+    });
+  }
+
+  function lookup(code){
+    code=String(code||'').replace(/\D/g,'');
+    if(code.length<8){ note('الباركود خصو يكون 8 أرقام على الأقل.','err'); return }
+    note(''); setBusy(true);
+    var cached=getCache(code);
+    fetchProduct(OFF,code).then(function(p){
+      if(p){ return {p:p,kind:'food'} }
+      return fetchProduct(OBF,code).then(function(b){ return b?{p:b,kind:'beauty'}:null });
+    }).then(function(res){
+      setBusy(false);
+      if(!res){
+        if(cached){ showResult(cached.product,cached.kind||'food',code,true); return }
+        showNotFound(code); return;
+      }
+      setCache(code,{ts:Date.now(),product:res.p,kind:res.kind});
+      showResult(res.p,res.kind,code,false);
+    }).catch(function(){
+      setBusy(false);
+      if(cached){ showResult(cached.product,cached.kind||'food',code,true); return }
+      note('ما قدرناش نوصلو لـ Open Food Facts. تشيك الكونيكسيون و عاود جرب.','err');
+    });
+  }
+
+  /* ---------- verdict ---------- */
+  function judge(p){
+    var n=p.nutriments||{};
+    var grade=String(p.nutriscore_grade||'').toLowerCase();
+    var nova=parseInt(p.nova_group,10); if(!isFinite(nova)) nova=null;
+    var add=(typeof p.additives_n==='number')?p.additives_n:(p.additives_tags||[]).length;
+    var sugar=num(n.sugars_100g), salt=num(n.salt_100g), satfat=num(n['saturated-fat_100g']), fat=num(n.fat_100g);
+    var rows=[], score=0, scored=0, posCap=0;
+
+    if('abcde'.indexOf(grade)>=0 && grade){
+      var m={a:3,b:2,c:0,d:-2,e:-3}[grade]; score+=m; scored++;
+      rows.push({key:'nutri',label:'درجة التغذية (Nutri-Score)',value:grade.toUpperCase(),
+        badge:(grade==='a'||grade==='b')?'lo':(grade==='c'?'mid':'hi'),
+        sev:(m<0?-m:0), neg:m<0});
+    }
+    if(nova){
+      var nm = nova<=2?1:(nova===3?0:-1); score+=nm; scored++;
+      rows.push({key:'nova',label:'درجة المعالجة',
+        value: nova===4?'NOVA 4 · فائق المعالجة':('NOVA '+nova+' · '+(nova<=2?'قليل المعالجة':'معالج')),
+        badge: nova===4?'hi':(nova===3?'mid':'lo'), sev: nova===4?2:0, neg: nova===4});
+    }
+    function nut(key,label,v,hi,mid){
+      if(v===null) return;
+      var sev = v>hi?2:(v>mid?1:0);
+      var pts = v>hi?-1:(v>mid?0:1);
+      if(pts>0){ if(posCap>=2) pts=0; else posCap++ }
+      score+=pts; scored++;
+      rows.push({key:key,label:label,value:fmt(v)+' غ ف 100 غ',
+        badge: sev===2?'hi':(sev===1?'mid':'lo'), sev:sev, neg: sev===2});
+    }
+    nut('sugar','السكر',sugar,22.5,5);
+    nut('satfat','الدهون المشبعة',satfat,5,1.5);
+    nut('salt','الملح',salt,1.5,0.3);
+    if(satfat===null) nut('fat','الدهون',fat,17.5,3);
+    if(add>0 || rows.length<4){
+      var tags=(p.additives_tags||[]).map(fmtE).slice(0,4).join('، ');
+      score += add>=5?-1:(add===0?1:0); scored++;
+      rows.push({key:'add',label:'المواد المضافة',value: add===0?'ما كاينش':(add+' مادة'+(tags?' · '+tags:'')),
+        badge: add>=5?'hi':(add>0?'mid':'lo'), sev: add>=5?2:0, neg: add>=5});
+    }
+    var verdict='amber';
+    if(scored>=2){ if(score>=3) verdict='green'; else if(score<=-2) verdict='red'; }
+    var weak = scored<2;
+    var reason = reasonLine(rows,verdict,weak);
+    return {verdict:verdict,rows:rows,score:score,reason:reason,weak:weak};
+  }
+  function reasonLine(rows,verdict,weak){
+    if(weak) return 'البيانات ناقصة';
+    var negs=rows.filter(function(r){return r.neg}).sort(function(a,b){return b.sev-a.sev});
+    if(verdict!=='green' && negs.length){
+      var map={nutri:'درجة التغذية ضعيفة',nova:'فائق المعالجة',sugar:'السكر بزاف',satfat:'الدهون المشبعة بزاف',salt:'الملح بزاف',fat:'الدهون بزاف',add:'مواد مضافة بزاف'};
+      return map[negs[0].key]||'المعطيات ما مزياناش';
+    }
+    var lowSugar=rows.filter(function(r){return r.key==='sugar'&&r.sev===0})[0];
+    var novaGood=rows.filter(function(r){return r.key==='nova'&&!r.neg})[0];
+    var noAdd=rows.filter(function(r){return r.key==='add'&&r.sev===0})[0];
+    if(lowSugar && noAdd) return 'السكر قليل و بلا مواد مضافة';
+    if(lowSugar) return 'السكر قليل';
+    if(novaGood) return 'ماشي فائق المعالجة';
+    return 'المعطيات مزيانة';
+  }
+
+  /* ---------- views ---------- */
+  function setBusy(b){
+    var btn=$('scanBtn'); if(b){ btn.disabled=true } else { btn.disabled=false }
+    if(b){ $('goBtn').textContent='...' } else { $('goBtn').textContent='شوف' }
+  }
+  function note(msg,cls){
+    var n=$('note');
+    if(!msg){ n.className='note hidden'; n.textContent=''; return }
+    n.className='note'+(cls==='err'?' err':''); n.textContent=msg;
+  }
+  function showHome(){ stopScan(); $('result').classList.add('hidden'); $('home').classList.remove('hidden'); window.scrollTo(0,0) }
+
+  function showResult(p,kind,code,fromCache){
+    var name=(p.product_name_ar||p.product_name||p.generic_name||'').trim()||('منتج '+code);
+    var brand=(p.brands||'').split(',')[0].trim();
+    var meta=[brand,p.quantity].filter(Boolean).join(' · ');
+    $('resCode').textContent=code;
+    $('pname').textContent=name;
+    $('pmeta').textContent=meta;
+    var img=$('pimg');
+    var src=p.image_front_small_url||p.image_front_url||'';
+    if(src){ img.src=src; img.style.display='' } else { img.removeAttribute('src'); img.style.display='none' }
+    var box=$('reasons'), extra=$('extra'), circle=$('circle'), scale=$('scale');
+    var vw=$('vword'), vs=$('vsub');
+    Array.prototype.forEach.call(scale.querySelectorAll('.pill'),function(el){ el.className='pill' });
+
+    if(kind==='beauty'){
+      circle.className='circle gray';
+      vw.textContent='بلا تقييم';
+      vs.textContent='منتج تجميل: البيانات ما فيهاش تقييم غذائي';
+      scale.classList.add('hidden');
+      var ing=(p.ingredients_text||'').trim();
+      box.innerHTML='';
+      var info=[];
+      if(ing) info.push({k:'add',label:'المكونات',value:(ing.length>90?ing.slice(0,90)+'…':ing)});
+      info.push({k:'nutri',label:'النوع',value:'منتج تجميل (Open Beauty Facts)'});
+      box.innerHTML=info.map(rowHtml).join('');
+      extra.innerHTML='';
+      $('method').textContent='';
+      pushRecent(code,name,'none');
+      goResult(); return;
+    }
+
+    var j=judge(p);
+    circle.className='circle '+j.verdict;
+    vw.textContent = j.verdict==='green'?'مزيان':(j.verdict==='amber'?'متوسط':'ما مزياش');
+    vs.textContent = j.reason;
+    scale.classList.remove('hidden');
+    Array.prototype.forEach.call(scale.querySelectorAll('.pill'),function(el){
+      if(el.getAttribute('data-k')===j.verdict) el.className='pill on '+j.verdict;
+    });
+    var rows=j.rows.slice().sort(function(a,b){return b.sev-a.sev}).slice(0,4);
+    box.innerHTML=rows.map(rowHtml).join('');
+    extra.innerHTML='';
+    if(fromCache){ extra.innerHTML='<div class="note">هاد النتيجة من الكاش (بلا إنترنت).</div>' }
+    $('method').textContent='الحكم مبني على: Nutri-Score، NOVA، السكر، الملح، الدهون المشبعة، المواد المضافة.';
+    pushRecent(code,name,j.verdict);
+    goResult();
+  }
+  function rowHtml(r){
+    return '<div class="r">'+icon(r.key)+'<div class="rt"><b>'+esc(r.label)+'</b><span>'+esc(r.value)+'</span></div>'+
+      (r.badge?'<span class="badge '+r.badge+'">'+(r.badge==='hi'?'عالي':(r.badge==='mid'?'متوسط':'قليل'))+'</span>':'')+'</div>';
+  }
+  function showNotFound(code){
+    $('resCode').textContent=code;
+    $('pname').textContent='ما لقيناش هاد المنتج';
+    $('pmeta').textContent='الباركود: '+code;
+    var img=$('pimg'); img.removeAttribute('src'); img.style.display='none';
+    var circle=$('circle'); circle.className='circle gray';
+    $('vword').textContent='ما كاينش فالبيانات';
+    $('vsub').textContent='هادا المنتج مازال ما مسجلش فـ Open Food Facts';
+    $('scale').classList.add('hidden');
+    $('reasons').innerHTML='';
+    $('method').textContent='';
+    $('extra').innerHTML='<a class="ghost" target="_blank" rel="noopener" href="https://world.openfoodfacts.org/cgi/product.pl?type=add&code='+encodeURIComponent(code)+'">زيد هاد المنتج فـ Open Food Facts</a>';
+    pushRecent(code,'منتج '+code,'none');
+    goResult();
+  }
+  function goResult(){ $('home').classList.add('hidden'); $('result').classList.remove('hidden'); window.scrollTo(0,0) }
+
+  /* ---------- camera ---------- */
+  var stream=null, timer=null, detector=null, scanning=false;
+  function stopScan(){
+    scanning=false;
+    if(timer){ clearInterval(timer); timer=null }
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop() }); stream=null }
+    var v=$('cam'); v.srcObject=null;
+    $('vf').classList.remove('live');
+    $('scanBtn').classList.remove('stop');
+    $('scanTxt').textContent='امسح الباركود';
+    $('camtag').textContent='الكاميرا';
+  }
+  function startScan(){
+    if(!('BarcodeDetector' in window)){
+      note('المتصفح ديالك ما كيدعمش السكان بالكاميرا. دخّل الباركود بيدك تحت.','');
+      $('codeInput').focus(); return;
+    }
+    if(!window.isSecureContext || !navigator.mediaDevices){
+      note('السكان بالكاميرا خصو HTTPS. دخّل الباركود بيدك تحت.','err'); return;
+    }
+    note('');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(function(s){
+      stream=s;
+      var v=$('cam'); v.srcObject=s;
+      $('vf').classList.add('live');
+      $('scanBtn').classList.add('stop');
+      $('scanTxt').textContent='وقّف السكان';
+      $('camtag').textContent='كنسكانو...';
+      scanning=true;
+      return v.play();
+    }).then(function(){
+      try{ detector=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']}) }catch(e){ detector=new window.BarcodeDetector() }
+      timer=setInterval(function(){
+        if(!scanning||!detector) return;
+        detector.detect($('cam')).then(function(codes){
+          if(codes && codes.length){
+            var val=codes[0].rawValue;
+            stopScan(); note(''); lookup(val);
+          }
+        }).catch(function(){});
+      },350);
+    }).catch(function(err){
+      stopScan();
+      var m=(err && err.name==='NotAllowedError')?'ما عطيتيش صلاحية الكاميرا. تقدر تعطيها من إعدادات المتصفح، ولا دخّل الباركود بيدك.':'ما قدرناش نحلو الكاميرا. دخّل الباركود بيدك تحت.';
+      note(m,'err');
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  $('scanBtn').onclick=function(){ if(scanning) stopScan(); else startScan() };
+  $('goBtn').onclick=function(){ lookup($('codeInput').value) };
+  $('codeInput').addEventListener('keydown',function(e){ if(e.key==='Enter') lookup(this.value) });
+  $('backBtn').onclick=showHome;
+  window.addEventListener('online',function(){ note('') });
+  window.addEventListener('offline',function(){ note('نتا بلا إنترنت. غير السكانات اللي فالذاكرة غادي يخدمو.','') });
+  renderRecent();
+})();
+</script>
+</body>
+</html>
